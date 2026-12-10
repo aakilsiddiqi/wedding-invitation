@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { easeOutExpo, fadeInScale, itemFadeInUp } from "@/src/utils/constants";
+import { WeddingData } from "../utils/weddingStore";
 
 interface CountdownProps {
-  targetDate: string;
+  data: WeddingData;
 }
 
 interface TimeLeft {
@@ -18,7 +19,13 @@ interface TimeLeft {
 
 const boxBorder = "border-champagne/20";
 
-export default function Countdown({ targetDate }: CountdownProps) {
+function getCountdownDate(data: WeddingData): string {
+  const target = data["enabled.event.config"]?.countdownTarget ?? "nikah";
+  return target === "walima" ? data.walimaDate : data.nikahDate;
+}
+
+export default function Countdown({ data }: CountdownProps) {
+  const targetDate = getCountdownDate(data);
   const [timeLeft, setTimeLeft] = useState<TimeLeft>({
     days: 0,
     hours: 0,

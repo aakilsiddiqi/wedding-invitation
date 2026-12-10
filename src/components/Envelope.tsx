@@ -10,9 +10,39 @@ interface EnvelopeProps {
   onOpen: () => void;
   guestName: string;
   data: WeddingData;
+  eventLabel: string;
+  invitationLineConfig: {
+    enabled: boolean;
+    text: string;
+    style: "glitter" | "bold" | "elegant";
+  };
 }
 
-export default function Envelope({ onOpen, guestName, data }: EnvelopeProps) {
+function getInvitationLineClass(style: "glitter" | "bold" | "elegant"): string {
+  switch (style) {
+    case "glitter":
+      return "font-cormorant text-base sm:text-lg font-semibold text-gold-gradient italic relative";
+    case "bold":
+      return "font-cormorant text-base sm:text-lg font-bold text-gold uppercase tracking-wide";
+    case "elegant":
+    default:
+      return "font-cormorant text-base sm:text-lg font-medium text-champagne/90 italic";
+  }
+}
+
+function getInvitationLineInnerClass(style: "glitter" | "bold" | "elegant"): string {
+  switch (style) {
+    case "glitter":
+      return "relative bg-gradient-to-r from-gold via-champagne to-gold bg-clip-text text-transparent animate-shimmer";
+    case "bold":
+      return "";
+    case "elegant":
+    default:
+      return "";
+  }
+}
+
+export default function Envelope({ onOpen, guestName, data, eventLabel, invitationLineConfig }: EnvelopeProps) {
   const couple = getCoupleOrder(data);
   const [isOpen, setIsOpen] = useState(false);
   const [isOpenedFully, setIsOpenedFully] = useState(false);
@@ -210,10 +240,23 @@ export default function Envelope({ onOpen, guestName, data }: EnvelopeProps) {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.9, duration: 1.2, ease: easeOutExpo }}
-              className="font-cormorant text-[clamp(1.75rem,5vw,3rem)] sm:text-5xl font-semibold tracking-[0.1em] text-gold-gradient uppercase mb-12"
+              className="font-cormorant text-[clamp(1.75rem,5vw,3rem)] sm:text-5xl font-semibold tracking-[0.1em] text-gold-gradient uppercase mb-4"
             >
               You Are Invited
             </motion.h1>
+
+            {invitationLineConfig.enabled && eventLabel && (
+            <motion.p
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 1.1, duration: 0.8, ease: easeOutExpo }}
+              className={`${getInvitationLineClass(invitationLineConfig.style)} mb-12 px-4 leading-relaxed max-w-lg`}
+            >
+              <span className={getInvitationLineInnerClass(invitationLineConfig.style)}>
+                {eventLabel}
+              </span>
+            </motion.p>
+          )}
 
             <div className="relative w-[clamp(280px,70vw,460px)] h-[clamp(180px,45vw,300px)] mt-2 mb-12 perspective-[1000px]">
               <div className="absolute inset-0 bg-gold-dark rounded-lg shadow-2xl overflow-hidden border border-champagne/30">

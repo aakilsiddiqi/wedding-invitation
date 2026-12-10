@@ -26,5 +26,20 @@
   "bgMusicUrl": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3",
   "islamicQuoteArabic": "وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً",
   "islamicQuoteEnglish": "And among His signs is that He created for you mates from among yourselves that you may dwell in tranquility with them; and He placed between you affection and mercy.",
-  "islamicQuoteReference": "Surah Ar-Rum [30:21]"
+  "islamicQuoteReference": "Surah Ar-Rum [30:21]",
+  "enabled.event.config": {
+    "enabledEvents": ["nikah","walima"],
+    "enabledMaps": ["walima"],
+    "countdownTarget": "nikah"
+  },
+  "envelopeInvitationLine": {
+    "enabled": true,
+    "text": "to the Walima Reception",
+    "style": "glitter"
+  },
+  "letterInvitationLine": {
+    "enabled": true,
+    "text": "You are invited to the Walima Reception",
+    "style": "bold"
+  }
 }

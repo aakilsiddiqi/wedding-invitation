@@ -33,6 +33,30 @@ export interface WeddingData {
   islamicQuoteArabic: string;
   islamicQuoteEnglish: string;
   islamicQuoteReference: string;
+  "enabled.event.config": {
+    /** Which events to display: "nikah", "walima", or both */
+    enabledEvents: ("nikah" | "walima")[];
+    /** Which maps to display: "nikah", "walima", or both */
+    enabledMaps: ("nikah" | "walima")[];
+    /** Which event date to use for countdown: "nikah" or "walima" */
+    countdownTarget: "nikah" | "walima";
+  };
+  envelopeInvitationLine: {
+    /** Whether to show the invitation line on envelope */
+    enabled: boolean;
+    /** Custom text (e.g. "to the Walima Reception") */
+    text: string;
+    /** Style variant: "glitter" | "bold" | "elegant" */
+    style: "glitter" | "bold" | "elegant";
+  };
+  letterInvitationLine: {
+    /** Whether to show the invitation line on letter */
+    enabled: boolean;
+    /** Custom text (e.g. "You are invited to the Walima Reception") */
+    text: string;
+    /** Style variant: "glitter" | "bold" | "elegant" */
+    style: "glitter" | "bold" | "elegant";
+  };
 }
 
 const STORAGE_KEY = "luxury_wedding_invitation_data";
@@ -103,6 +127,49 @@ export function getInitialData(): WeddingData {
           merged.walimaVenueAddress = merged.venueAddress;
           merged.walimaMapLink = merged.googleMapLink;
           merged.walimaMapEmbed = merged.googleMapEmbed;
+        }
+        // ensure config exists with defaults
+        const configKey = "enabled.event.config";
+        if (!merged[configKey]) {
+          merged[configKey] = {
+            enabledEvents: ["nikah", "walima"],
+            enabledMaps: ["walima"],
+            countdownTarget: "nikah",
+          };
+        } else {
+          merged[configKey] = {
+            enabledEvents: merged[configKey].enabledEvents ?? ["nikah", "walima"],
+            enabledMaps: merged[configKey].enabledMaps ?? ["walima"],
+            countdownTarget: merged[configKey].countdownTarget ?? "nikah",
+          };
+        }
+        // ensure envelopeInvitationLine config exists with defaults
+        if (!merged.envelopeInvitationLine) {
+          merged.envelopeInvitationLine = {
+            enabled: true,
+            text: "",
+            style: "glitter",
+          };
+        } else {
+          merged.envelopeInvitationLine = {
+            enabled: merged.envelopeInvitationLine.enabled ?? true,
+            text: merged.envelopeInvitationLine.text ?? "",
+            style: merged.envelopeInvitationLine.style ?? "glitter",
+          };
+        }
+        // ensure letterInvitationLine config exists with defaults
+        if (!merged.letterInvitationLine) {
+          merged.letterInvitationLine = {
+            enabled: true,
+            text: "",
+            style: "bold",
+          };
+        } else {
+          merged.letterInvitationLine = {
+            enabled: merged.letterInvitationLine.enabled ?? true,
+            text: merged.letterInvitationLine.text ?? "",
+            style: merged.letterInvitationLine.style ?? "bold",
+          };
         }
         return merged;
       }

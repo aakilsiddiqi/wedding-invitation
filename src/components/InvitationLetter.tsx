@@ -9,9 +9,39 @@ import CornerOrnaments from "./CornerOrnaments";
 interface InvitationLetterProps {
   data: WeddingData;
   guestName: string;
+  eventLabel: string;
+  invitationLineConfig: {
+    enabled: boolean;
+    text: string;
+    style: "glitter" | "bold" | "elegant";
+  };
 }
 
-export default function InvitationLetter({ data, guestName }: InvitationLetterProps) {
+function getInvitationLineClass(style: "glitter" | "bold" | "elegant"): string {
+  switch (style) {
+    case "glitter":
+      return "font-cormorant text-base sm:text-lg font-semibold text-gold-gradient italic relative";
+    case "bold":
+      return "font-cormorant text-base sm:text-lg font-bold text-gold uppercase tracking-wide";
+    case "elegant":
+    default:
+      return "font-cormorant text-base sm:text-lg font-medium text-champagne/90 italic";
+  }
+}
+
+function getInvitationLineInnerClass(style: "glitter" | "bold" | "elegant"): string {
+  switch (style) {
+    case "glitter":
+      return "relative bg-gradient-to-r from-gold via-champagne to-gold bg-clip-text text-transparent animate-shimmer";
+    case "bold":
+      return "";
+    case "elegant":
+    default:
+      return "";
+  }
+}
+
+export default function InvitationLetter({ data, guestName, eventLabel, invitationLineConfig }: InvitationLetterProps) {
   const couple = getCoupleOrder(data);
   return (
     <section className="relative flex min-h-screen items-center justify-center py-24 px-4 overflow-hidden" id="invitation-letter">
@@ -110,6 +140,19 @@ export default function InvitationLetter({ data, guestName }: InvitationLetterPr
             <p className="font-inter text-lg sm:text-xl leading-relaxed text-elegant/80 px-4">
               With the blessings of Allah SWT, we cordially invite you and your family to celebrate the wedding ceremony of
             </p>
+
+            {invitationLineConfig.enabled && eventLabel && (
+            <motion.p
+              className={`${getInvitationLineClass(invitationLineConfig.style)} mb-6 px-4 leading-relaxed`}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.3 }}
+            >
+              <span className={getInvitationLineInnerClass(invitationLineConfig.style)}>
+                {eventLabel}
+              </span>
+            </motion.p>
+          )}
 
             <div className="my-10 flex flex-col items-center">
               <motion.h4

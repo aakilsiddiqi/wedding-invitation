@@ -24,6 +24,25 @@ function InvitationContent() {
   // memory only: every reload must start with the card covered again
   const [datesRevealed, setDatesRevealed] = useState(false);
 
+  // Envelope config - shows "to the Walima Reception" (smaller, below "You Are Invited")
+  const envelopeConfig = data.envelopeInvitationLine ?? { enabled: true, text: "", style: "glitter" };
+  // Letter config - shows full line "You are invited to the Walima Reception"
+  const letterConfig = data.letterInvitationLine ?? { enabled: true, text: "", style: "bold" };
+
+  const enabledEvents = data["enabled.event.config"]?.enabledEvents ?? ["nikah", "walima"];
+  const autoLabel = enabledEvents.length === 1
+    ? (enabledEvents[0] === "nikah" ? "the Nikah ceremony" : "the Walima reception")
+    : "both the Nikah ceremony and the Walima reception";
+
+  // Envelope: only the suffix "to the X" since "You Are Invited" is already there
+  const envelopeEventLabel = envelopeConfig.enabled
+    ? (envelopeConfig.text || `to ${autoLabel}`)
+    : "";
+  // Letter: full sentence
+  const letterEventLabel = letterConfig.enabled
+    ? (letterConfig.text || `You are invited to ${autoLabel}`)
+    : "";
+
   // Read guest query parameter safely on mount
   useEffect(() => {
     const guest = searchParams.get("guest");
@@ -97,7 +116,7 @@ function InvitationContent() {
 
       {/* Envelope Overlay */}
       {!envelopeOpened && (
-        <Envelope onOpen={handleOpenEnvelope} guestName={guestName} data={data} />
+        <Envelope onOpen={handleOpenEnvelope} guestName={guestName} data={data} eventLabel={envelopeEventLabel} invitationLineConfig={envelopeConfig} />
       )}
 
       {/* Full Page Invitation Content */}
@@ -105,7 +124,7 @@ function InvitationContent() {
           {envelopeOpened && (
           <div id="main-content" role="main">
             {/* 1. Handwritten Invitation Letter & Greetings */}
-            <InvitationLetter data={data} guestName={guestName} />
+            <InvitationLetter data={data} guestName={guestName} eventLabel={letterEventLabel} invitationLineConfig={letterConfig} />
 
             {/* 2. Islamic Quote Banner with Parallax */}
             <IslamicQuote data={data} />
@@ -114,7 +133,7 @@ function InvitationContent() {
             <BrideGroom data={data} />
 
             {/* 4. Live Countdown to Wedding Union */}
-            <Countdown targetDate={data.countdownDate} />
+            <Countdown data={data} />
 
             {/* 5. Scratch to Reveal Event Dates */}
             <ScratchCard data={data} revealed={datesRevealed} onReveal={handleRevealDates} />

@@ -11,25 +11,30 @@ interface EventDetailsProps {
   data: WeddingData;
 }
 
+const ALL_EVENTS = [
+  {
+    key: "nikah",
+    title: "The Nikah",
+    arabicTitle: "النكاح",
+    description: "The Islamic Marriage Contract Ceremony",
+    dateKey: "nikahDate" as const,
+    timeKey: "nikahTime" as const,
+  },
+  {
+    key: "walima",
+    title: "The Walima",
+    arabicTitle: "الوليمة",
+    description: "The Wedding Reception & Banquet",
+    dateKey: "walimaDate" as const,
+    timeKey: "walimaTime" as const,
+  },
+] as const;
+
 export default function EventDetails({ data }: EventDetailsProps) {
-  const events = [
-    {
-      title: "The Nikah",
-      arabicTitle: "النكاح",
-      description: "The Islamic Marriage Contract Ceremony",
-      date: data.nikahDate,
-      time: data.nikahTime,
-      venue: getEventVenue(data, "nikah").name,
-    },
-    {
-      title: "The Walima",
-      arabicTitle: "الوليمة",
-      description: "The Wedding Reception & Banquet",
-      date: data.walimaDate,
-      time: data.walimaTime,
-      venue: getEventVenue(data, "walima").name,
-    },
-  ];
+  const enabledEvents = data["enabled.event.config"]?.enabledEvents ?? ["nikah", "walima"];
+  const events = ALL_EVENTS.filter((e) => enabledEvents.includes(e.key));
+
+  if (events.length === 0) return null;
 
   return (
     <SectionWrapper id="events" decorative>
@@ -39,11 +44,11 @@ export default function EventDetails({ data }: EventDetailsProps) {
         variants={staggerContainer}
         className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 max-w-4xl mx-auto"
       >
-        {events.map((event) => (
+        {events.map((event, index) => (
           <motion.div
-            key={event.title}
+            key={event.key}
             variants={itemFadeInUp}
-            custom={0}
+            custom={index}
             className="paper-texture relative rounded-[32px] p-8 sm:p-10 border border-champagne/30 shadow-elevated flex flex-col justify-between overflow-hidden group hover:shadow-warm transition-all duration-500"
           >
             <div className="absolute inset-3 border border-champagne/15 rounded-[24px] pointer-events-none group-hover:border-champagne/30 transition-colors" />
@@ -67,7 +72,7 @@ export default function EventDetails({ data }: EventDetailsProps) {
                   <Calendar className="h-5 w-5 text-gold shrink-0" />
                   <div>
                     <p className="text-[10px] uppercase tracking-wider text-muted font-inter">Date</p>
-                    <p className="font-cormorant text-sm font-semibold text-elegant mt-0.5">{event.date}</p>
+                    <p className="font-cormorant text-sm font-semibold text-elegant mt-0.5">{data[event.dateKey]}</p>
                   </div>
                 </div>
 
@@ -75,7 +80,7 @@ export default function EventDetails({ data }: EventDetailsProps) {
                   <Clock className="h-5 w-5 text-gold shrink-0" />
                   <div>
                     <p className="text-[10px] uppercase tracking-wider text-muted font-inter">Time</p>
-                    <p className="font-cormorant text-sm font-semibold text-elegant mt-0.5">{event.time}</p>
+                    <p className="font-cormorant text-sm font-semibold text-elegant mt-0.5">{data[event.timeKey]}</p>
                   </div>
                 </div>
 
@@ -83,7 +88,9 @@ export default function EventDetails({ data }: EventDetailsProps) {
                   <MapPin className="h-5 w-5 text-gold shrink-0" />
                   <div>
                     <p className="text-[10px] uppercase tracking-wider text-muted font-inter">Venue</p>
-                    <p className="font-cormorant text-sm font-semibold text-elegant mt-0.5 leading-tight">{event.venue}</p>
+                    <p className="font-cormorant text-sm font-semibold text-elegant mt-0.5 leading-tight">
+                      {getEventVenue(data, event.key).name}
+                    </p>
                   </div>
                 </div>
               </div>

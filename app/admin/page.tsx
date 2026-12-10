@@ -5,9 +5,13 @@ import { ArrowLeft, Save, RefreshCw, Download, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 
+type VenueFieldName = 
+  | "nikahVenueName" | "nikahVenueAddress" | "nikahMapLink" | "nikahMapEmbed"
+  | "walimaVenueName" | "walimaVenueAddress" | "walimaMapLink" | "walimaMapEmbed";
+
 const venueFieldGroups: {
   title: string;
-  fields: { name: keyof WeddingData; label: string; rows?: number }[];
+  fields: { name: VenueFieldName; label: string; rows?: number }[];
 }[] = [
   {
     title: "Nikah Venue",
@@ -186,7 +190,162 @@ export default function AdminPage() {
           </div>
 
           <div className="bg-white border border-champagne/20 rounded-3xl p-6 sm:p-8 shadow-warm space-y-6">
-            <h2 className="font-cormorant text-lg font-bold text-gold border-b border-champagne/10 pb-2">3. Venues & Locations</h2>
+            <h2 className="font-cormorant text-lg font-bold text-gold border-b border-champagne/10 pb-2">3. Display Configuration</h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div>
+                <label className="block text-xs uppercase tracking-wider font-inter text-muted font-semibold mb-2">Enabled Events</label>
+                <select
+                  name="enabled.event.config.enabledEvents"
+                  multiple
+                  value={form["enabled.event.config"]?.enabledEvents || ["nikah", "walima"]}
+                  onChange={(e) => {
+                    const selected = Array.from(e.target.selectedOptions).map((o) => o.value) as ("nikah" | "walima")[];
+                    setForm((prev) => prev ? { ...prev, "enabled.event.config": { ...prev["enabled.event.config"], enabledEvents: selected } } : null);
+                  }}
+                  className={inputClass}
+                >
+                  <option value="nikah">Nikah</option>
+                  <option value="walima">Walima</option>
+                </select>
+                <span className="text-[10px] text-muted/40 font-inter mt-1 block">Which events to show in Event Details</span>
+              </div>
+              <div>
+                <label className="block text-xs uppercase tracking-wider font-inter text-muted font-semibold mb-2">Enabled Maps</label>
+                <select
+                  name="enabled.event.config.enabledMaps"
+                  multiple
+                  value={form["enabled.event.config"]?.enabledMaps || ["walima"]}
+                  onChange={(e) => {
+                    const selected = Array.from(e.target.selectedOptions).map((o) => o.value) as ("nikah" | "walima")[];
+                    setForm((prev) => prev ? { ...prev, "enabled.event.config": { ...prev["enabled.event.config"], enabledMaps: selected } } : null);
+                  }}
+                  className={inputClass}
+                >
+                  <option value="nikah">Nikah</option>
+                  <option value="walima">Walima</option>
+                </select>
+                <span className="text-[10px] text-muted/40 font-inter mt-1 block">Which venue maps to display</span>
+              </div>
+              <div>
+                <label className="block text-xs uppercase tracking-wider font-inter text-muted font-semibold mb-2">Countdown Target</label>
+                <select
+                  name="enabled.event.config.countdownTarget"
+                  value={form["enabled.event.config"]?.countdownTarget || "nikah"}
+                  onChange={(e) => {
+                    setForm((prev) => prev ? { ...prev, "enabled.event.config": { ...prev["enabled.event.config"], countdownTarget: e.target.value as "nikah" | "walima" } } : null);
+                  }}
+                  className={inputClass}
+                >
+                  <option value="nikah">Nikah Date</option>
+                  <option value="walima">Walima Date</option>
+                </select>
+                <span className="text-[10px] text-muted/40 font-inter mt-1 block">Which event date to count down to</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white border border-champagne/20 rounded-3xl p-6 sm:p-8 shadow-warm space-y-6">
+            <h2 className="font-cormorant text-lg font-bold text-gold border-b border-champagne/10 pb-2">Envelope Invitation Line</h2>
+            <p className="text-xs text-muted/60 font-inter mb-4">Appears below \"You Are Invited\" on the envelope page (smaller font, e.g. \"to the Walima Reception\")</p>
+            <div className="space-y-6">
+              <div>
+                <label className="block text-xs uppercase tracking-wider font-inter text-muted font-semibold mb-2">Show on Envelope</label>
+                <select
+                  name="envelopeInvitationLine.enabled"
+                  value={String(form.envelopeInvitationLine?.enabled ?? true)}
+                  onChange={(e) => {
+                    setForm((prev) => prev ? { ...prev, envelopeInvitationLine: { ...prev.envelopeInvitationLine, enabled: e.target.value === "true" } } : null);
+                  }}
+                  className={inputClass}
+                >
+                  <option value="true">Yes</option>
+                  <option value="false">No</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs uppercase tracking-wider font-inter text-muted font-semibold mb-2">Custom Text (optional)</label>
+                <input
+                  type="text"
+                  name="envelopeInvitationLine.text"
+                  value={form.envelopeInvitationLine?.text || ""}
+                  onChange={(e) => {
+                    setForm((prev) => prev ? { ...prev, envelopeInvitationLine: { ...prev.envelopeInvitationLine, text: e.target.value } } : null);
+                  }}
+                  placeholder="e.g. to the Walima Reception"
+                  className={inputClass}
+                />
+                <span className="text-[10px] text-muted/40 font-inter mt-1 block">Auto-generates from enabled events if empty</span>
+              </div>
+              <div>
+                <label className="block text-xs uppercase tracking-wider font-inter text-muted font-semibold mb-2">Style</label>
+                <select
+                  name="envelopeInvitationLine.style"
+                  value={form.envelopeInvitationLine?.style || "glitter"}
+                  onChange={(e) => {
+                    setForm((prev) => prev ? { ...prev, envelopeInvitationLine: { ...prev.envelopeInvitationLine, style: e.target.value as "glitter" | "bold" | "elegant" } } : null);
+                  }}
+                  className={inputClass}
+                >
+                  <option value="glitter">Glitter (animated gold shimmer)</option>
+                  <option value="bold">Bold (uppercase, solid gold)</option>
+                  <option value="elegant">Elegant (italic, subtle)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white border border-champagne/20 rounded-3xl p-6 sm:p-8 shadow-warm space-y-6">
+            <h2 className="font-cormorant text-lg font-bold text-gold border-b border-champagne/10 pb-2">Letter Invitation Line</h2>
+            <p className="text-xs text-muted/60 font-inter mb-4">Appears as full sentence on the invitation letter (e.g. \"You are invited to the Walima Reception\")</p>
+            <div className="space-y-6">
+              <div>
+                <label className="block text-xs uppercase tracking-wider font-inter text-muted font-semibold mb-2">Show on Letter</label>
+                <select
+                  name="letterInvitationLine.enabled"
+                  value={String(form.letterInvitationLine?.enabled ?? true)}
+                  onChange={(e) => {
+                    setForm((prev) => prev ? { ...prev, letterInvitationLine: { ...prev.letterInvitationLine, enabled: e.target.value === "true" } } : null);
+                  }}
+                  className={inputClass}
+                >
+                  <option value="true">Yes</option>
+                  <option value="false">No</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs uppercase tracking-wider font-inter text-muted font-semibold mb-2">Custom Text (optional)</label>
+                <input
+                  type="text"
+                  name="letterInvitationLine.text"
+                  value={form.letterInvitationLine?.text || ""}
+                  onChange={(e) => {
+                    setForm((prev) => prev ? { ...prev, letterInvitationLine: { ...prev.letterInvitationLine, text: e.target.value } } : null);
+                  }}
+                  placeholder="e.g. You are invited to the Walima Reception"
+                  className={inputClass}
+                />
+                <span className="text-[10px] text-muted/40 font-inter mt-1 block">Auto-generates from enabled events if empty</span>
+              </div>
+              <div>
+                <label className="block text-xs uppercase tracking-wider font-inter text-muted font-semibold mb-2">Style</label>
+                <select
+                  name="letterInvitationLine.style"
+                  value={form.letterInvitationLine?.style || "bold"}
+                  onChange={(e) => {
+                    setForm((prev) => prev ? { ...prev, letterInvitationLine: { ...prev.letterInvitationLine, style: e.target.value as "glitter" | "bold" | "elegant" } } : null);
+                  }}
+                  className={inputClass}
+                >
+                  <option value="glitter">Glitter (animated gold shimmer)</option>
+                  <option value="bold">Bold (uppercase, solid gold)</option>
+                  <option value="elegant">Elegant (italic, subtle)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white border border-champagne/20 rounded-3xl p-6 sm:p-8 shadow-warm space-y-6">
+            <h2 className="font-cormorant text-lg font-bold text-gold border-b border-champagne/10 pb-2">4. Venues & Locations</h2>
             {venueFieldGroups.map((group) => (
               <div key={group.title} className="space-y-6">
                 <h3 className="font-cormorant text-base font-bold text-elegant/80">{group.title}</h3>

@@ -13,7 +13,14 @@ interface ScratchCardProps {
   onReveal?: () => void;
 }
 
+const ALL_EVENTS = [
+  { key: "nikah" as const, label: "Nikah", dateKey: "nikahDate" as const, timeKey: "nikahTime" as const },
+  { key: "walima" as const, label: "Walima", dateKey: "walimaDate" as const, timeKey: "walimaTime" as const },
+] as const;
+
 export default function ScratchCard({ data, revealed = false, onReveal }: ScratchCardProps) {
+  const enabledEvents = data["enabled.event.config"]?.enabledEvents ?? ["nikah", "walima"];
+  const events = ALL_EVENTS.filter((e) => enabledEvents.includes(e.key));
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [isScratchedFully, setIsScratchedFully] = useState(false);
   // single source of truth stays in page.tsx, so a restored session never shows a
@@ -240,19 +247,18 @@ export default function ScratchCard({ data, revealed = false, onReveal }: Scratc
               <span className="text-[10px] tracking-[0.3em] text-champagne uppercase mb-1">In The Name Of Allah</span>
               <p className="font-cormorant text-xs italic text-elegant/70 mb-4">We Invite You to Celebrate</p>
 
-              <div className="grid grid-cols-2 gap-4 w-full text-center">
-                <div className="border-r border-champagne/20 pr-2">
-                  <span className="font-cormorant font-bold text-sm tracking-widest text-gold uppercase">Nikah</span>
-                  <p className="font-cormorant text-base font-bold text-elegant mt-1 leading-tight">{data.nikahDate}</p>
-                  <p className="text-[11px] font-inter text-elegant/70 mt-1">{data.nikahTime}</p>
-                  <p className="text-[10px] font-inter uppercase tracking-[0.1em] text-elegant/50 mt-1 leading-tight line-clamp-2">{getEventVenue(data, "nikah").name}</p>
-                </div>
-                <div className="pl-2">
-                  <span className="font-cormorant font-bold text-sm tracking-widest text-gold uppercase">Walima</span>
-                  <p className="font-cormorant text-base font-bold text-elegant mt-1 leading-tight">{data.walimaDate}</p>
-                  <p className="text-[11px] font-inter text-elegant/70 mt-1">{data.walimaTime}</p>
-                  <p className="text-[10px] font-inter uppercase tracking-[0.1em] text-elegant/50 mt-1 leading-tight line-clamp-2">{getEventVenue(data, "walima").name}</p>
-                </div>
+              <div className={`grid gap-4 w-full text-center ${events.length === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
+                {events.map((event) => {
+                  const venue = getEventVenue(data, event.key);
+                  return (
+                    <div key={event.key} className={events.length === 2 && event.key === "nikah" ? "border-r border-champagne/20 pr-2" : "pl-2"}>
+                      <span className="font-cormorant font-bold text-sm tracking-widest text-gold uppercase">{event.label}</span>
+                      <p className="font-cormorant text-base font-bold text-elegant mt-1 leading-tight">{data[event.dateKey]}</p>
+                      <p className="text-[11px] font-inter text-elegant/70 mt-1">{data[event.timeKey]}</p>
+                      <p className="text-[10px] font-inter uppercase tracking-[0.1em] text-elegant/50 mt-1 leading-tight line-clamp-2">{venue.name}</p>
+                    </div>
+                  );
+                })}
               </div>
 
               <div className="h-px w-24 bg-champagne/20 my-3" />

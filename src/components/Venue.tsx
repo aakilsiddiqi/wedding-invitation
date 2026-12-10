@@ -11,22 +11,27 @@ interface VenueProps {
   data: WeddingData;
 }
 
-const events = [
-  { event: "nikah", label: "Nikah" },
-  { event: "walima", label: "Walima" },
+const ALL_EVENTS = [
+  { key: "nikah" as const, label: "Nikah" },
+  { key: "walima" as const, label: "Walima" },
 ] as const;
 
 export default function Venue({ data }: VenueProps) {
+  const enabledMaps = data["enabled.event.config"]?.enabledMaps ?? ["walima"];
+  const events = ALL_EVENTS.filter((e) => enabledMaps.includes(e.key));
+
+  if (events.length === 0) return null;
+
   return (
     <SectionWrapper id="venue" dark decorative>
       <SectionTitle label="The Celebration Venues" title="Venue & Locations" dark />
 
       <div className="flex flex-col gap-16 lg:gap-20">
-        {events.map(({ event, label }, index) => {
-          const venue = getEventVenue(data, event);
+        {events.map(({ key, label }, index) => {
+          const venue = getEventVenue(data, key);
 
           return (
-            <div key={event} className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div key={key} className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
               <div className="lg:col-span-5 flex flex-col items-center lg:items-start text-center lg:text-left">
                 {index === 0 ? (
                   <motion.div
