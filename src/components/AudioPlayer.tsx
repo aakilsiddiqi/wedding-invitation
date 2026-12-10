@@ -13,6 +13,7 @@ interface AudioPlayerProps {
 export default function AudioPlayer({ url, isPlayingGlobal, setIsPlayingGlobal }: AudioPlayerProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const wasPlayingBeforeHidden = useRef(false);
 
   useEffect(() => {
     if (!audioRef.current) {
@@ -28,6 +29,31 @@ export default function AudioPlayer({ url, isPlayingGlobal, setIsPlayingGlobal }
       }
     };
   }, [url]);
+
+  // Handle page visibility changes - pause when hidden, resume when visible
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (!audioRef.current) return;
+
+      if (document.hidden) {
+        wasPlayingBeforeHidden.current = !audioRef.current.paused;
+        if (!audioRef.current.paused) {
+          audioRef.current.pause();
+          setIsPlaying(false);
+        }
+      } else if (wasPlayingBeforeHidden.current && isPlayingGlobal) {
+        audioRef.current.play().then(() => {
+          setIsPlaying(true);
+        }).catch(() => {
+          setIsPlaying(false);
+          setIsPlayingGlobal(false);
+        });
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
+  }, [isPlayingGlobal, setIsPlayingGlobal]);
 
   useEffect(() => {
     if (audioRef.current) {
